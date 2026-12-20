@@ -6,7 +6,7 @@
 >
 > This is an independent, unofficial open-source research project **not affiliated with, authorized, sponsored, or endorsed by Razer Inc. or any hardware vendor**. This repository **does not distribute** proprietary vendor firmware or patched updaters/rollback executables—only original open-source code, offline SUIT analysis/simulation scripts, DFP1 patch tooling, and checksum manifests. Current unlock and rollback package records **have not completed physical hardware flashing or downgrade validation**. Flashing modified firmware carries irreversible risks of **permanent bricking, voided warranty/RMA, hardware/battery/RF malfunction, and failed rollback**, and may violate game anti-cheat or tournament rules. **PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND; READ THE FULL [LEGAL & LIABILITY DISCLAIMER](#法律与免责声明--legal--liability-disclaimer) BEFORE USE. YOU ASSUME ALL RISK.**
 
-**仅适用于炼狱蝰蛇 V4 Pro（00BF 有线 / 00BE 无线）。** 不适用于 DeathAdder V3 Wired、Viper V2 Pro、Viper V3 Pro 或其他型号。
+**仅适用于炼狱蝰蛇 V4 Pro（00BE 有线 / 00BF 无线）。** 不适用于 DeathAdder V3 Wired、Viper V2 Pro、Viper V3 Pro 或其他型号。
 
 相关仓库：[毒蝰 V3 Pro（ViperFirmwareTools）](https://github.com/qimosakuyu/ViperFirmwareTools) · [毒蝰 V2 Pro（ViperV2ProFirmwareTools）](https://github.com/qimosakuyu/ViperV2ProFirmwareTools) · [炼狱蝰蛇 V3 有线（DeathAdderV3WiredFirmwareTools）](https://github.com/qimosakuyu/DeathAdderV3WiredFirmwareTools) · [RazerConfig](https://github.com/qimosakuyu/RazerConfig)
 
@@ -34,7 +34,7 @@
 - `stage10/dav4_dispatch/`：SUIT 摘要审计、DFP1 差分工具、`#radio` 槽位侦察与离线构建脚本（不含厂商原件或 `.exe`）。
 - `packages-manifest.json` / `SHA256SUMS_PACKAGES.txt`：2026-12-20 升级包与回滚包校验清单。
 
-**English:** This repository was split out from `ViperV2-DAV4-FirmwareLab` (now [`ViperV2ProFirmwareTools`](https://github.com/qimosakuyu/ViperV2ProFirmwareTools)) to focus on **Razer DeathAdder V4 Pro (00BF/00BE)**. No vendor binaries, patched updaters, or rollback `.exe` files are distributed here. See `SHA256SUMS_PACKAGES.txt` and `packages-manifest.json` for checksums. Frame Sync is **not** included. Physical flashing, receiver acceptance of unsigned outer SUIT envelopes, wireless stability, battery behavior, and rollback on real hardware remain **unverified**.
+**English:** This repository was split out from `ViperV2-DAV4-FirmwareLab` (now [`ViperV2ProFirmwareTools`](https://github.com/qimosakuyu/ViperV2ProFirmwareTools)) to focus on **Razer DeathAdder V4 Pro (USB 0x00BE / Wireless 0x00BF)**. No vendor binaries, patched updaters, or rollback `.exe` files are distributed here. See `SHA256SUMS_PACKAGES.txt` and `packages-manifest.json` for checksums. Frame Sync is **not** included. Physical flashing, receiver acceptance of unsigned outer SUIT envelopes, wireless stability, battery behavior, and rollback on real hardware remain **unverified**.
 
 ---
 
@@ -79,7 +79,6 @@ This project is licensed under the [MIT License](LICENSE). TO THE MAXIMUM EXTENT
 
 This project respects third-party intellectual property rights. If any rights holder believes that material in this repository infringes their rights, please contact the maintainer via GitHub Issues or public profile contact details with specific identification and supporting basis for prompt, good-faith review and removal where appropriate.
 
-<!-- BILINGUAL_GUIDE_LINK -->
 ## 中英使用说明与功能详解 / Bilingual Usage & Feature Guide
 
 - 完整功能开/关对比、专业术语说明、大白话解读及中英使用步骤，请查看：[USAGE_AND_FEATURES_ZH_EN.md](./USAGE_AND_FEATURES_ZH_EN.md)

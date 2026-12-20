@@ -1,5 +1,5 @@
 # DeathAdderV4ProFirmwareTools 炼狱蝰蛇 V4 Pro 固件解放工具箱
-# DeathAdderV4ProFirmwareTools — Razer DeathAdder V4 Pro Firmware Unlock Toolkit
+> DeathAdderV4ProFirmwareTools — Razer DeathAdder V4 Pro Firmware Unlock Toolkit
 
 ## 1. 仓库定位与硬件范围 / Overview & Hardware Scope
 
@@ -14,7 +14,7 @@
 ### 2.1 本仓库实际固件能力（炼狱蝰蛇 V4 Pro · 00BF/00BE · nRF54H20 SUIT）
 
 - **实际能力**: 基于 SUIT #radio 的双 DPI / 阈值离线补丁与完整性校验（暂不含 0B:86 livehook 或硬件帧同步）。
-- **配套驱动**: RazerConfig v1.0.7+（基础回报率/DPI 配置，PID 00BF 有线 / 00BE 无线）。
+- **配套驱动**: RazerConfig v1.0.7+（基础回报率/DPI 配置，PID 00BE 有线 / 00BF 无线）。
 - **English**: Offline SUIT #radio threshold patch & integrity verifier for PID 00BF/00BE (no 0B:86 livehook or hardware Frame Sync). Pair with RazerConfig v1.0.7+.
 
 ### 2.2 SUIT #radio 离线双 DPI 与阈值补丁 / Offline SUIT #radio Dual-DPI & Threshold Patch
@@ -60,14 +60,14 @@
 ## 3. 使用说明与安全回滚 / Usage & Safe Rollback Guide
 
 ### 中文刷写与回滚步骤
-1. 从 Releases 下载对应型号的解放固件 EXE 与官方回滚包 EXE，先核对 `release-checksums.json` 中的 SHA-256。
+1. 本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**。请先自备对应型号的雷蛇官方原版升级器，在本机运行 `stage10/dav4_dispatch/patch_dav4_updater.py`（或 `build_dav4_offline.py`）合成解锁包与官方回滚包，并核对 `packages-manifest.json` / `SHA256SUMS_PACKAGES.txt` 中的 SHA-256。
 2. 刷写前请关闭雷云（Razer Synapse）和所有鼠标控制软件，确保鼠标与接收器电量充足且直连主板 USB 口（不要经过不稳定拓展坞）。
 3. 按刷写器提示分别完成接收器与鼠标本体的更新；刷写过程中切勿拔线或断电。
 4. 刷完后配合配套轻量驱动（https://github.com/qimosakuyu/RazerConfig）即可调节所有解锁的底层寄存器功能。
 5. **一键回滚官方原厂**：任何时候想恢复原厂固件，直接运行配套的 `Rollback` / `StockRollback` 官方回滚包即可 100% 还原官方代码段。
 
 ### English Flashing & Rollback Guide
-1. Download both the unlocked firmware updater EXE and the Stock Rollback EXE from Releases, and verify their SHA-256 checksums against `release-checksums.json`.
+1. Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**. Obtain the official Razer stock updater independently, run `stage10/dav4_dispatch/patch_dav4_updater.py` (or `build_dav4_offline.py`) locally to synthesize the unlock and rollback updaters, and verify SHA-256 checksums against `packages-manifest.json` / `SHA256SUMS_PACKAGES.txt`.
 2. Close Razer Synapse and any mouse utilities before flashing. Plug the mouse/dongle directly into a motherboard USB port with sufficient battery charge.
 3. Follow the on-screen updater prompts for dongle and mouse. Never unplug during flashing.
 4. Pair with the companion lightweight driver (https://github.com/qimosakuyu/RazerConfig) to configure unlocked sensor features.
