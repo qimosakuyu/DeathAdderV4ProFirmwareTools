@@ -8,7 +8,7 @@
 from pathlib import Path
 from dav4.engine import load, patch, verify
 
-stock = load(Path(r"<USER_DOWNLOADS>\ViperV4Pro_00E600E5_FirmwareUpdater_v1.04.01等13项文件\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe"))
+stock = load(Path(r"<STOCK_UPDATER_DIR>\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe"))
 candidate = patch(stock, 3200, 12000)
 report = verify(stock, candidate, 3200, 12000)
 assert report["ok"], report

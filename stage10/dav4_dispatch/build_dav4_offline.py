@@ -33,13 +33,13 @@ from suit_audit import (
 )
 
 
-def _replace_exact(blob: bytes, old: bytes, new: bytes, label: str) -> bytes:
+def _replace_exact(blob: bytes, old: bytes, new: bytes, label: str, expected_count: int = 1) -> bytes:
     if len(old) != len(new):
         raise ValueError(f"{label}: digest length mismatch ({len(old)} vs {len(new)})")
     count = blob.count(old)
-    if count != 1:
-        raise ValueError(f"{label}: expected exactly 1 match, got {count}")
-    return blob.replace(old, new, 1)
+    if count != expected_count:
+        raise ValueError(f"{label}: expected exactly {expected_count} match(es), got {count}")
+    return blob.replace(old, new)
 
 
 def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None) -> dict:
@@ -94,7 +94,7 @@ def build_dav4_threshold_offline(
 
     # Step 1: update #radio manifest digest references to #radio payload
     old_rad_manifest = rad_sub[3]
-    new_rad_manifest = _replace_exact(old_rad_manifest, old_radio_hash, new_radio_hash, "#radio manifest")
+    new_rad_manifest = _replace_exact(old_rad_manifest, old_radio_hash, new_radio_hash, "#radio manifest", expected_count=3)
 
     # Step 2: update #radio auth[0] digest (sha256 of bstr(manifest))
     old_rad_auth0 = hashlib.sha256(cbor_bstr(old_rad_manifest)).digest()
@@ -105,7 +105,7 @@ def build_dav4_threshold_offline(
 
     # Step 3: update outer Suit2FWData manifest references to #radio auth0 & outer auth0
     old_env_manifest = env[3]
-    new_env_manifest = _replace_exact(old_env_manifest, old_rad_auth0, new_rad_auth0, "outer manifest rad_auth0")
+    new_env_manifest = _replace_exact(old_env_manifest, old_rad_auth0, new_rad_auth0, "outer manifest rad_auth0", expected_count=4)
     old_env_auth0 = hashlib.sha256(cbor_bstr(old_env_manifest)).digest()
     new_env_auth0 = hashlib.sha256(cbor_bstr(new_env_manifest)).digest()
 

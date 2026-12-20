@@ -3,6 +3,7 @@ No Frame Sync. Never runs the official updater, never touches USB/HID, never mod
 """
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import tempfile
@@ -22,13 +23,26 @@ from make_dav4_patch import apply_dfp, delta
 from apply_dav4_patch import apply_patch_file
 from dav4_radio_recon import recon_radio
 
-DEFAULT_OFFICIAL = Path(
-    r"C:\Users\Administrator\Downloads\ViperV4Pro_00E600E5_FirmwareUpdater_v1.04.01等13项文件\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe"
-)
+DEFAULT_FILENAME = "DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe"
+
+
+def _resolve_official(cli_val: str | None) -> Path:
+    if cli_val:
+        return Path(cli_val)
+    if os.environ.get("DAV4_STOCK"):
+        return Path(os.environ["DAV4_STOCK"])
+    if os.environ.get("RAZER_STOCK_DIR"):
+        cand = Path(os.environ["RAZER_STOCK_DIR"]) / DEFAULT_FILENAME
+        if cand.is_file():
+            return cand
+    return Path.home() / "Downloads" / DEFAULT_FILENAME
 
 
 def main() -> None:
-    official = Path(os.environ.get("DAV4_STOCK", str(DEFAULT_OFFICIAL)))
+    ap = argparse.ArgumentParser(description="Offline verification suite for DeathAdder V4 Pro SUIT/DFP1")
+    ap.add_argument("--official", default=None, help="Path to stock DeathAdder V4 Pro v1.21.00_r1 updater EXE")
+    args = ap.parse_args()
+    official = _resolve_official(args.official)
     if not official.exists():
         raise SystemExit(f"Missing stock updater (set DAV4_STOCK): {official}")
 
