@@ -13,17 +13,17 @@
 
 ### 2.1 本仓库实际固件能力（炼狱蝰蛇 V4 Pro · 00BF/00BE · nRF54H20 SUIT）
 
-- **实际能力**: 基于 SUIT #radio 的双 DPI / 阈值离线补丁与完整性校验（暂不含 0B:86 livehook 或 40 脉冲帧同步）。
+- **实际能力**: 基于 SUIT #radio 的双 DPI / 阈值离线补丁与完整性校验（暂不含 0B:86 livehook 或硬件帧同步）。
 - **配套驱动**: RazerConfig v1.0.7+（基础回报率/DPI 配置，PID 00BF 有线 / 00BE 无线）。
-- **English**: Offline SUIT #radio threshold patch & integrity verifier for PID 00BF/00BE (no 0B:86 livehook or 40-pulse Frame Sync). Pair with RazerConfig v1.0.7+.
+- **English**: Offline SUIT #radio threshold patch & integrity verifier for PID 00BF/00BE (no 0B:86 livehook or hardware Frame Sync). Pair with RazerConfig v1.0.7+.
 
-### 2.2 本机型对应原生寄存器解放功能 / Frame Sync, 16K Lock & Free Async
+### 2.2 SUIT #radio 离线双 DPI 与阈值补丁 / Offline SUIT #radio Dual-DPI & Threshold Patch
 
-- **开了有什么用（ON）**: 开启 Frame Sync（帧同步）或 16K 锁频：通过底层 SPI 寄存器强制传感器内部图像采集帧率与无线/有线回报节拍锁定，或锁死在 16000 FPS 高帧率，消除传感器动态降频带来的手感发飘。
-- **关了有什么用（OFF）**: 切回 Free Async（自由异步）或 Stock Reset（恢复原厂）：恢复传感器原厂自适应变频策略，静态或慢速移动时自动降帧省电，无线续航回到官方水平。
-- **专业术语说明**: 直接写入光学传感器内部帧率控制与同步寄存器（如 Focus Pro 50K Gen-3 的 24:0x40/0x41/0x46 + 6:0x53 配合 40-pulse 软重训，或 PAW3950 的帧率/同步寄存器组），解除原厂固件为功耗做的动态降帧限制，保证高速甩枪与微调起始阶段维持恒定帧率与零相位漂移。
-- **大白话说明**: 原厂鼠标为了省电，你手慢下来时传感器会偷偷降帧，突然甩枪那一瞬间偶尔会有轻微滞后感。开了帧同步或 16K 锁频就是让传感器一直保持满血高帧率待命，急停微调更脆；关了/恢复原厂就更省电。
-- **English Guide**: **Frame Sync / 16K Lock ON:** Locks the optical sensor's internal capture rate to the polling cadence (using 40-pulse soft-retrain on Gen-3) or pins it at 16,000 FPS to eliminate dynamic downclocking latency. **Free Async / Stock Reset:** Restores adaptive factory frame-rate scaling for maximum wireless battery life.
+- **开了有什么用（ON）**: 在本仓离线生成并校验 DeathAdder V4 Pro（`00BF/00BE`）的 SUIT `#radio` 补丁包与原版回滚包，验证双 DPI / 阈值段完整性与哈希一致性（当前版本尚未包含 `0B:86` 实时 SPI 读写或硬件帧同步）。
+- **关了有什么用（OFF）**: 使用原版回滚包：完整还原官方出厂固件镜像与默认传感器曲线，保持官方无线续航与出厂行为。
+- **专业术语说明**: 针对 DeathAdder V4 Pro 无线/有线套件（`00BF/00BE`）执行离线 SUIT `#radio` 二进制精确替换（`count == 1` 单点校验）与 SHA-256 闭环核验；传感器高级实时寄存器读写需待后续独立逆向与离线仿真完成后才评估引入。
+- **大白话说明**: 这个仓库目前是蝰蛇 V4 Pro 的离线补丁与原版回滚校验工具，只动验证过的阈值段，还没做实时 SPI 改寄存器或硬件帧同步，日常基础设置直接用 `RazerConfig` 即可。
+- **English Guide**: **Offline Patch & Verifier:** Performs single-match (`count == 1`) offline SUIT `#radio` threshold patching and SHA-256 verification for DeathAdder V4 Pro (`00BF/00BE`), alongside a stock rollback builder. Live `0B:86` SPI tuning and hardware Frame Sync are not included in this release.
 
 ### 2.3 硬件移动同步 / Motion Sync (USB/RF Sync)
 
@@ -37,17 +37,17 @@
 
 - **开了有什么用（ON）**: 开启禁用休眠：传感器永不进入 Rest1/Rest2/Rest3 低功耗降频态，架枪几秒不动再瞬间拉枪零唤醒延迟。
 - **关了有什么用（OFF）**: 关闭禁用休眠（原厂默认）：鼠标静止片刻后自动降频休眠，大幅延长无线续航，轻微移动即可唤醒。
-- **专业术语说明**: 置位光学传感器休眠禁止标志位（如 Gen-3 寄存器 0:0x40 bit7，或 PAW3950 对应 Run/Rest 控制位），阻止内部状态机从 Run 态切入低帧率 Rest 态，彻底消除静止架点后的首帧唤醒延迟。
+- **专业术语说明**: 置位光学传感器休眠禁止标志位（PAW3950 寄存器 0:0x40 bit7 对应 Run/Rest 休眠控制位），阻止内部状态机从 Run 态切入低帧率 Rest 态，彻底消除静止架点后的首帧唤醒延迟。
 - **大白话说明**: 打狙架点不动时，原厂鼠标过一会儿会让传感器打个盹，突然出人拉枪那一下会慢半拍。开了禁用休眠就是让传感器一直瞪大眼睛不睡觉，架枪秒拉最跟手；代价是无线掉电会明显变快。
-- **English Guide**: **ON:** Forces the sensor to stay in active Run mode (e.g., Gen-3 reg 0:0x40 bit7), eliminating wake-up lag after holding an angle stationary. **OFF (Stock):** Allows automatic Rest1/2/3 sleep states for much longer wireless battery life.
+- **English Guide**: **ON:** Forces the sensor to stay in active Run mode (PAW3950 reg 0:0x40 bit7), eliminating wake-up lag after holding an angle stationary. **OFF (Stock):** Allows automatic Rest1/2/3 sleep states for much longer wireless battery life.
 
 ### 2.5 直线修正 / Angle Snapping
 
 - **开了有什么用（ON）**: 开启直线修正：传感器内部算法会把接近水平或垂直的轻微手抖拉直，画直线、拉横向爆头线更稳。
 - **关了有什么用（OFF）**: 关闭直线修正（FPS 推荐）：100% 输出真实手部微调轨迹，斜向微调和精细跟枪完全不被算法干预。
-- **专业术语说明**: 使能光学传感器内部直线预测滤波器（如 Gen-3 寄存器 0:0x56 写入 0x0D，关闭为 0x00），对低幅值正交轴分量施加抑制阈值以拟合水平/垂直直线。
+- **专业术语说明**: 使能光学传感器内部直线预测滤波器（PAW3950 寄存器 0:0x56 写入 0x0D，关闭为 0x00），对低幅值正交轴分量施加抑制阈值以拟合水平/垂直直线。
 - **大白话说明**: 开了以后系统会帮你把歪一点的横线/竖线强行掰直，适合绘图或只拉纯水平线；但打 FPS 精细跟枪和斜着拉枪时会感觉被吸附发黏，竞技玩家默认关掉。
-- **English Guide**: **ON:** Enables on-sensor straight-line prediction (e.g., Gen-3 reg 0:0x56 = 0x0D) to smooth out minor vertical/horizontal wobble. **OFF (Recommended for FPS):** Raw unmodified 1:1 tracking with zero line magnetism.
+- **English Guide**: **ON:** Enables on-sensor straight-line prediction (PAW3950 reg 0:0x56 = 0x0D) to smooth out minor vertical/horizontal wobble. **OFF (Recommended for FPS):** Raw unmodified 1:1 tracking with zero line magnetism.
 
 ### 2.6 波纹控制 / Ripple Control
 
