@@ -1,0 +1,37 @@
+{
+  "model": "Razer DeathAdder V4 Pro",
+  "pids": {
+    "wired": "00BF",
+    "wireless": "00BE"
+  },
+  "updated_at": "2026-12-20",
+  "distributed_binaries": false,
+  "physical_flash_verified": false,
+  "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
+  "official_input": {
+    "name": "DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe",
+    "version": "v1.21.00_r1",
+    "bytes": 6034536,
+    "sha256": "9a29659c35510d86186570f3ccfff8e6320a71414cec37c99dcd6dbeba1a8717"
+  },
+  "packages": [
+    {
+      "role": "unlock",
+      "name": "DeathAdderV4Pro_00BF00BE_Unlock_v1.99.00.exe",
+      "version": "v1.99.00",
+      "bytes": 6016731,
+      "sha256": "2403025a6e210b6c3e685fc1c2e7a02251b664202a1cf201ef1d4fed79474c46",
+      "physical_flash_verified": false,
+      "notes": "Local unlocked candidate package (not distributed in this repository)."
+    },
+    {
+      "role": "rollback",
+      "name": "DeathAdderV4Pro_00BF00BE_Rollback_v1.21.00.exe",
+      "version": "v1.21.00",
+      "bytes": 6022518,
+      "sha256": "06553ea9f07de91912e1596af8bc2fbea8d254b5d360a912d9ab30f8e2d06bf2",
+      "physical_flash_verified": false,
+      "notes": "Local official-stock rollback package (not distributed in this repository)."
+    }
+  ]
+}
