@@ -37,9 +37,9 @@ def _replace_exact(blob: bytes, old: bytes, new: bytes, label: str) -> bytes:
     if len(old) != len(new):
         raise ValueError(f"{label}: digest length mismatch ({len(old)} vs {len(new)})")
     count = blob.count(old)
-    if count < 1:
-        raise ValueError(f"{label}: old digest not found")
-    return blob.replace(old, new)
+    if count != 1:
+        raise ValueError(f"{label}: expected exactly 1 match, got {count}")
+    return blob.replace(old, new, 1)
 
 
 def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None) -> dict:
