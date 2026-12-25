@@ -8,6 +8,7 @@
   "distributed_binaries": false,
   "physical_flash_verified": false,
   "policy": "Zero proprietary vendor firmware redistribution; checksums and clean-room tooling only.",
+  "repo_build_scope": "offline_suit2_bin_and_dfp_only",
   "official_input": {
     "name": "DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe",
     "version": "v1.21.00_r1",
@@ -22,7 +23,9 @@
       "bytes": 6016731,
       "sha256": "2403025a6e210b6c3e685fc1c2e7a02251b664202a1cf201ef1d4fed79474c46",
       "physical_flash_verified": false,
-      "notes": "Local unlocked candidate package (not distributed in this repository)."
+      "reproducible_from_repo": false,
+      "status": "external_unreproducible_from_repo",
+      "notes": "External historical candidate EXE hash only (not distributed and not synthesized by current repo scripts, which output offline .suit2.bin / .dfp only)."
     },
     {
       "role": "rollback",
@@ -31,7 +34,9 @@
       "bytes": 6022518,
       "sha256": "06553ea9f07de91912e1596af8bc2fbea8d254b5d360a912d9ab30f8e2d06bf2",
       "physical_flash_verified": false,
-      "notes": "Local official-stock rollback package (not distributed in this repository)."
+      "reproducible_from_repo": false,
+      "status": "external_unreproducible_from_repo",
+      "notes": "External historical rollback EXE hash only (not distributed and not synthesized by current repo scripts)."
     }
   ]
 }

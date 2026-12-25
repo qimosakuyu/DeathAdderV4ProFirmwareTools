@@ -167,8 +167,15 @@ def build_dav4_threshold_offline(
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
-        out_path.with_suffix(out_path.suffix + ".json").write_text(
-            json.dumps(receipt, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        receipt_path = out_path.with_suffix(out_path.suffix + ".json")
+        rfd, rtmp = tempfile.mkstemp(prefix=".receipt-", suffix=".tmp", dir=receipt_path.parent)
+        try:
+            with os.fdopen(rfd, "w", encoding="utf-8") as rf:
+                rf.write(json.dumps(receipt, ensure_ascii=False, indent=2))
+                rf.flush()
+                os.fsync(rf.fileno())
+            os.replace(rtmp, receipt_path)
+        finally:
+            if os.path.exists(rtmp):
+                os.unlink(rtmp)
     return receipt

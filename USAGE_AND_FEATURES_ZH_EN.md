@@ -20,20 +20,18 @@
 
 ## 3. 使用说明与安全回滚 / Usage & Safe Rollback Guide
 
-### 中文刷写与回滚步骤
-1. 本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**。请先自备对应型号的雷蛇官方原版升级器，在本机运行 `stage10/dav4_dispatch/patch_dav4_updater.py`（或 `build_dav4_offline.py`）合成解锁包与官方回滚包，并核对 `packages-manifest.json` / `SHA256SUMS_PACKAGES.txt` 中的 SHA-256。
-2. **关闭所有鼠标软件并有线直连**：刷写前请先完全退出 **Razer Synapse（雷云）**、**RazerConfig** 以及其他所有鼠标控制软件，避免占用 USB HID 通道；按更新器提示先关闭鼠标电源，再用随附 USB 线将鼠标直连电脑主板后置 USB 口（不要经过不稳定拓展坞）。
-3. **只点右侧「鼠标」更新，严禁点左侧或接收器**：打开双设备更新器后，**只选择并点击右侧的鼠标本体进行更新，绝对不要点击左侧或无线接收器（Dongle）**（本项目补丁仅修改鼠标固件，接收器固件 100% 未动）；刷写过程中切勿拔线或断电。
-4. **刷完直接关闭即可**：进度条走完 **1% → 100%** 并自动重启后，**无论界面显示「更新完成」还是重新退回「需要更新。」，都直接关闭更新器即可继续使用**（本型号为最小化改动未修改固件本体内上报的版本号，因此刷完重启后更新器退回「需要更新。」、**RazerConfig** 仍显示原厂版本号均属正常现象）。
-5. **验证与使用**：打开配套轻量驱动 **RazerConfig**（https://github.com/qimosakuyu/RazerConfig），修改任意高级传感器项并点击「应用」，看到底部提示「已回读确认」即代表解锁固件已生效（切勿仅凭固件版本号判断是否刷成功）。
-6. **一键回滚官方原厂**：任何时候想恢复原厂固件，关闭所有鼠标软件后运行配套的 `Rollback` / `StockRollback` 官方回滚包，同样只刷鼠标端，进度走到 100% 重启后关闭更新器即可 100% 还原官方代码段。
+### 中文离线研究与使用步骤
+1. **仓库构建范围说明**：本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**，且当前公开脚本仅支持**离线生成与校验 `.suit2.bin` 固件镜像与 `.dfp` 差分补丁**（不提供直接合成可刷写更新器 EXE 的脚本；`packages-manifest.json` 中的历史 EXE 哈希仅作外部只读参考）。
+2. **离线提取与审计**：自备官方原版 `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe`，运行 `stage10/dav4_dispatch/build_dav4_offline.py --official <原版EXE> --mode audit` 对 `Suit2FWData` 做只读 SUIT 摘要链审计。
+3. **生成/应用 `.suit2.bin` 与 `.dfp` 补丁**：使用 `build_dav4_offline.py --mode threshold` 生成离线阈值补丁镜像，或用 `make_dav4_patch.py` / `apply_dav4_patch.py` 生成与校验 `.dfp` 差分补丁（严格校验单命中与 `#top` / `#application` 未被篡改）。
+4. **日常基础设置无需刷机**：本仓库目前不含 `0B:86` 实时 SPI 通道或硬件帧同步；日常调节 DPI、8K 回报率、LOD、角度校准和休眠，直接在原厂固件上使用 **RazerConfig**（https://github.com/qimosakuyu/RazerConfig）即可。
+5. **官方原厂回滚**：任何时候如需恢复官方原厂状态，关闭所有鼠标软件后使用官方原版 `v1.21.00_r1` 升级器或 `build_dav4_offline.py --mode rollback` 输出的未改 `Suit2FWData` 镜像核对还原。
 
-### English Flashing & Rollback Guide
-1. Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**. Obtain the official Razer stock updater independently, run `stage10/dav4_dispatch/patch_dav4_updater.py` (or `build_dav4_offline.py`) locally to synthesize the unlock and rollback updaters, and verify SHA-256 checksums against `packages-manifest.json` / `SHA256SUMS_PACKAGES.txt`.
-2. **Close all mouse software & connect wired directly**: Fully exit **Razer Synapse**, **RazerConfig**, and any other mouse utilities before flashing. Power the mouse off if prompted, then plug it directly into a motherboard rear USB port with the stock USB cable (avoid unstable USB hubs).
-3. **Update the right-side Mouse tab ONLY — NEVER touch the left/Dongle side**: On dual-device updaters, **only select and update the mouse on the right; never click Update on the left/dongle side** (patches modify mouse firmware only; dongle firmware is 100% untouched). Never unplug during flashing.
-4. **Close the updater once 100% finishes**: After progress runs **1% → 100%** and the mouse reboots, **close the updater regardless of whether it says "Update Complete" or loops back to "Update Required"** (For minimal-risk patching, this model intentionally leaves internal firmware version bytes untouched, so looping back to "Update Required" and showing the stock version in **RazerConfig** after reboot is normal.)
-5. **Verify & configure**: Open **RazerConfig** (https://github.com/qimosakuyu/RazerConfig), apply an advanced sensor setting, and confirm readback verification succeeds (do not rely on the displayed firmware version alone).
-6. **Stock Rollback**: To restore 100% unmodified official firmware at any time, close all mouse software, run the companion `Rollback` / `StockRollback` updater for the mouse only, and close the updater once 100% completes and the mouse reboots.
+### English Offline Research & Usage Guide
+1. **Repository build scope**: Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**, and the public scripts in this repo operate strictly on **offline `.suit2.bin` images and `.dfp` differential patches** (this repo does NOT synthesize flashable updater EXEs; legacy EXE hashes in `packages-manifest.json` are external reference records only).
+2. **Offline audit**: Obtain the official `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe` independently and run `stage10/dav4_dispatch/build_dav4_offline.py --official <stock.exe> --mode audit` for read-only SUIT digest-chain verification.
+3. **Generate & apply `.suit2.bin` / `.dfp` patches**: Run `build_dav4_offline.py --mode threshold` or use `make_dav4_patch.py` / `apply_dav4_patch.py` to build and verify offline differential patches (enforcing single-hit matching and verifying `#top` / `#application` envelopes remain unchanged).
+4. **No flashing required for standard settings**: This repo does NOT currently provide a `0B:86` live SPI bridge or hardware Frame Sync; use **RazerConfig** (https://github.com/qimosakuyu/RazerConfig) directly on stock firmware for DPI, 8K polling, LOD, rotation, and sleep.
+5. **Stock rollback**: To verify or restore unmodified official firmware, close all mouse utilities and use the official `v1.21.00_r1` stock updater or `build_dav4_offline.py --mode rollback`.
 
 > **验证说明 / Verification Notice**: 所有构建、反汇编/模拟测试及校验均在离线环境完成；未标注实机验证的版本默认 `physical_confirmation: false`，刷机前请务必保留对应官方回滚包。 / All builds, emulation tests, and checksum audits are performed offline; unless explicitly stated otherwise, `physical_confirmation: false`—always keep the stock rollback package on hand.
