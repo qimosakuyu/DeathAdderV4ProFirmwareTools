@@ -48,10 +48,10 @@
 ```powershell
 # 只读审计官方输入包
 python stage10/dav4_dispatch/patch_dav4_updater.py audit --official ".\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe"
-# 合成官方回滚包
-python stage10/dav4_dispatch/patch_dav4_updater.py rollback --official ".\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe" --out ".\out\DeathAdderV4Pro_00BF00BE_Rollback_v1.21.00.exe"
+# 导出并校验官方原版 Suit2FWData 快照（裸 .suit2.bin，非可执行 EXE）
+python stage10/dav4_dispatch/patch_dav4_updater.py rollback --official ".\DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe" --out ".\out\dav4_rollback.suit2.bin"
 ```
-- **步骤 3（核对 SHA-256）**：对照本页表格及 `SHA256SUMS_PACKAGES.txt` 执行 `Get-FileHash ".\out\*.exe" -Algorithm SHA256`。
+- **步骤 3（核对 SHA-256）**：对照 `stage10/dav4_dispatch/release-checksums.json` 核对 `.suit2.bin` 哈希（`06b9efc9...`）；本工具严格离线，不生成可直接刷写的可执行 `.exe`。
 
 ## 法律与免责声明 / Legal & Liability Disclaimer
 
@@ -101,6 +101,6 @@ This project respects third-party intellectual property rights. If any rights ho
 
 ## 刷完怎么用 & 新手避坑 / Quick FAQ After Flashing
 
-1. **怎么确认刷成功了？** 打开配套驱动（[RazerConfig](https://github.com/qimosakuyu/RazerConfig)；毒蝰 V4 Pro 用 [ViperV4ProConfig](https://github.com/qimosakuyu/ViperV4ProConfig)）点击**刷新**，原本灰色的「高级传感器」底层选项亮起并可正常读回，即表示固件钩子已生效。
+1. **怎么确认生成与说明边界？** 本仓库当前仅提供 `#radio` 阈值档位差分（`.suit2.bin`），**不包含** `0B:86` 实时寄存器钩子或帧同步；[RazerConfig](https://github.com/qimosakuyu/RazerConfig) 对炼狱蝰蛇 V4 Pro 仅控制原厂支持项，不会额外点亮钩子专属底层开关。
 2. **刷完还能开雷云（Razer Synapse）吗？** 刷机过程与用开源驱动调参时**必须完全退出雷云**，避免雷云后台抢占 HID 接口或把刚写好的寄存器覆盖回原厂值。
 3. **风险底线**：离线仿真与字节校验通过**不等于真机实测通过**，请务必同时生成并保留官方回滚包，切勿拿唯一主力鼠标盲刷未经真机验证的实验固件。

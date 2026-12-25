@@ -3,7 +3,7 @@
 
 ## 1. 仓库定位与硬件范围 / Overview & Hardware Scope
 
-- **适用型号 / Supported Models**: Razer DeathAdder V4 Pro（炼狱蝰蛇 V4 Pro，USB 0x00BF / 无线 0x00BE） / Razer DeathAdder V4 Pro (USB 0x00BF / Wireless 0x00BE)
+- **适用型号 / Supported Models**: Razer DeathAdder V4 Pro（炼狱蝰蛇 V4 Pro，USB 0x00BE / 无线 0x00BF） / Razer DeathAdder V4 Pro (USB 0x00BE / Wireless 0x00BF)
 - **光学传感器 / Optical Sensor**: Focus Pro 45K Gen-2 (PAW3950)
 - **官方基线固件 / Stock Base Firmware**: Official Stock Updater
 - **配套仓库 / Companion Repo**: https://github.com/qimosakuyu/RazerConfig

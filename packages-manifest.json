@@ -1,8 +1,8 @@
 {
   "model": "Razer DeathAdder V4 Pro",
   "pids": {
-    "wired": "00BF",
-    "wireless": "00BE"
+    "wired": "00BE",
+    "wireless": "00BF"
   },
   "updated_at": "2026-12-20",
   "distributed_binaries": false,

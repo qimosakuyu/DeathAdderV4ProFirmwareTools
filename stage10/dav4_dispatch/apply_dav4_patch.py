@@ -29,6 +29,8 @@ def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expec
     if not audit["integrity_ok"]:
         raise ValueError("Patched Suit2FWData failed independent digest-chain audit")
     out_path = Path(out_path)
+    if out_path.resolve() in (Path(official_exe).resolve(), Path(patch_path).resolve()):
+        raise ValueError("Refusing to overwrite official input EXE or patch file")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".dfp-", suffix=".tmp", dir=out_path.parent)
     try:
@@ -49,7 +51,7 @@ def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expec
         "patch_size": len(patch),
         "patch_sha256": hashlib.sha256(patch).hexdigest(),
         "audit_integrity_ok": True,
-        "top_ed25519_unchanged": audit["components"]["#top"]["cose_sign1"]["kid_hex"] == "1a4000bb00",
+        "top_ed25519_unchanged": bool((audit["components"]["#top"].get("cose_sign1") or {}).get("kid_hex") == "1a4000bb00"),
     }
 
 

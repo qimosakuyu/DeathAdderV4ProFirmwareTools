@@ -49,8 +49,20 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
         raise ValueError("Stock Suit2FWData failed integrity verification")
     if out_path is not None:
         out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_bytes(suit2)
+        import os, tempfile
+        fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(suit2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, out_path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
     return {
         "mode": "rollback",
         "stock_suit2_sha256": STOCK_SUIT2_SHA256,
@@ -141,8 +153,20 @@ def build_dav4_threshold_offline(
     }
     if out_path is not None:
         out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_bytes(new_suit2)
+        import os, tempfile
+        fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(new_suit2)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, out_path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
         out_path.with_suffix(out_path.suffix + ".json").write_text(
             json.dumps(receipt, ensure_ascii=False, indent=2),
             encoding="utf-8",
