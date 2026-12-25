@@ -20,6 +20,9 @@ from suit_audit import audit_suit2, extract_suit2, sha256_hex
 
 def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expected_out_sha256: str | None = None) -> dict:
     src = extract_suit2(official_exe)
+    before = audit_suit2(src)
+    if not before["integrity_ok"]:
+        raise ValueError("Official input Suit2FWData failed independent digest-chain audit")
     patch = Path(patch_path).read_bytes()
     out = apply_dfp(src, patch)
     out_sha = sha256_hex(out)
@@ -28,6 +31,9 @@ def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expec
     audit = audit_suit2(out)
     if not audit["integrity_ok"]:
         raise ValueError("Patched Suit2FWData failed independent digest-chain audit")
+    for comp in ("#application", "#top"):
+        if audit["components"][comp]["envelope_sha256"] != before["components"][comp]["envelope_sha256"]:
+            raise ValueError(f"Unexpected modification to {comp} envelope")
     out_path = Path(out_path)
     if out_path.resolve() in (Path(official_exe).resolve(), Path(patch_path).resolve()):
         raise ValueError("Refusing to overwrite official input EXE or patch file")
@@ -51,7 +57,10 @@ def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expec
         "patch_size": len(patch),
         "patch_sha256": hashlib.sha256(patch).hexdigest(),
         "audit_integrity_ok": True,
-        "top_ed25519_unchanged": bool((audit["components"]["#top"].get("cose_sign1") or {}).get("kid_hex") == "1a4000bb00"),
+        "top_ed25519_unchanged": bool(
+            audit["components"]["#top"]["envelope_sha256"] == before["components"]["#top"]["envelope_sha256"]
+            and (audit["components"]["#top"].get("cose_sign1") or {}).get("kid_hex") == "1a4000bb00"
+        ),
     }
 
 
