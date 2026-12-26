@@ -174,5 +174,6 @@ def audit_suit2(suit2: bytes) -> dict:
         and report["components"]["#application"]["payload_sha256_count_in_manifest"] >= 1
         and top_nested_ok
     )
-    report["integrity_ok"] = all_ok
+    report["digest_chain_ok"] = all_ok
+    report["integrity_ok"] = all_ok  # SHA-256 digest chain only; on-device COSE policy unverified
     return report
