@@ -191,4 +191,7 @@ class EngineTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    strict = os.environ.get("DAV4_STRICT", "").strip() in ("1", "true", "TRUE")
+    if strict and Cs is None:
+        raise SystemExit("DAV4_STRICT=1 blocked: capstone is not installed")
     unittest.main()

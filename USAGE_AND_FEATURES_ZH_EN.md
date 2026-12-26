@@ -22,16 +22,16 @@
 
 ### 中文离线研究与使用步骤
 1. **仓库构建范围说明**：本仓库遵循零专有文件分发原则，**不在 Releases 分发预打包 EXE**，且当前公开脚本仅支持**离线生成与校验 `.suit2.bin` 固件镜像与 `.dfp` 差分补丁**（不提供直接合成可刷写更新器 EXE 的脚本；`packages-manifest.json` 中的历史 EXE 哈希仅作外部只读参考）。
-2. **离线提取与审计**：自备官方原版 `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe`，运行 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <原版EXE> --mode audit` 对 `Suit2FWData` 做只读 SUIT 摘要链审计。
-3. **生成/应用 `.suit2.bin` 与 `.dfp` 补丁**：使用 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <原版EXE> --mode threshold` 生成离线阈值补丁镜像，或用 `make_dav4_patch.py` / `apply_dav4_patch.py` 生成与校验 `.dfp` 差分补丁（严格校验单命中与 `#top` / `#application` 未被篡改）。
+2. **离线提取与审计**：自备官方原版 `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe`，运行 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock_updater.exe> audit` 对 `Suit2FWData` 做只读 SUIT 摘要链审计。
+3. **生成/应用 `.suit2.bin` 与 `.dfp` 补丁**：使用 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock_updater.exe> threshold` 生成离线阈值补丁镜像，或用 `make_dav4_patch.py` / `apply_dav4_patch.py` 生成与校验 `.dfp` 差分补丁（严格校验单命中与 `#top` / `#application` 未被篡改）。
 4. **日常基础设置无需刷机**：本仓库目前不含 `0B:86` 实时 SPI 通道或硬件帧同步；日常调节 DPI、8K 回报率、LOD、角度校准和休眠，直接在原厂固件上使用 **RazerConfig**（https://github.com/qimosakuyu/RazerConfig）即可。
-5. **官方原厂回滚**：任何时候如需恢复官方原厂状态，关闭所有鼠标软件后使用官方原版 `v1.21.00_r1` 升级器或 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <原版EXE> --mode rollback` 输出的未改 `Suit2FWData` 镜像核对还原。
+5. **官方原厂回滚**：任何时候如需恢复官方原厂状态，关闭所有鼠标软件后使用官方原版 `v1.21.00_r1` 升级器或 `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock_updater.exe> rollback` 输出的未改 `Suit2FWData` 镜像核对还原。
 
 ### English Offline Research & Usage Guide
 1. **Repository build scope**: Following our zero-vendor-binary policy, **no pre-built EXE is distributed in Releases**, and the public scripts in this repo operate strictly on **offline `.suit2.bin` images and `.dfp` differential patches** (this repo does NOT synthesize flashable updater EXEs; legacy EXE hashes in `packages-manifest.json` are external reference records only).
-2. **Offline audit**: Obtain the official `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe` independently and run `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock.exe> --mode audit` for read-only SUIT digest-chain verification.
-3. **Generate & apply `.suit2.bin` / `.dfp` patches**: Run `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock.exe> --mode threshold` or use `make_dav4_patch.py` / `apply_dav4_patch.py` to build and verify offline differential patches (enforcing single-hit matching and verifying `#top` / `#application` envelopes remain unchanged).
+2. **Offline audit**: Obtain the official `DeathAdderV4Pro_00BF00BE_FirmwareUpdater_v1.21.00_r1.exe` independently and run `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock.exe> audit` for read-only SUIT digest-chain verification.
+3. **Generate & apply `.suit2.bin` / `.dfp` patches**: Run `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock.exe> threshold` or use `make_dav4_patch.py` / `apply_dav4_patch.py` to build and verify offline differential patches (enforcing single-hit matching and verifying `#top` / `#application` envelopes remain unchanged).
 4. **No flashing required for standard settings**: This repo does NOT currently provide a `0B:86` live SPI bridge or hardware Frame Sync; use **RazerConfig** (https://github.com/qimosakuyu/RazerConfig) directly on stock firmware for DPI, 8K polling, LOD, rotation, and sleep.
-5. **Stock rollback**: To verify or restore unmodified official firmware, close all mouse utilities and use the official `v1.21.00_r1` stock updater or `python stage10/dav4_dispatch/patch_dav4_updater.py --official <原版EXE> --mode rollback`.
+5. **Stock rollback**: To verify or restore unmodified official firmware, close all mouse utilities and use the official `v1.21.00_r1` stock updater or `python stage10/dav4_dispatch/patch_dav4_updater.py --official <stock_updater.exe> rollback`.
 
 > **验证说明 / Verification Notice**: 所有构建、反汇编/模拟测试及校验均在离线环境完成；未标注实机验证的版本默认 `physical_confirmation: false`，刷机前请务必保留对应官方回滚包。 / All builds, emulation tests, and checksum audits are performed offline; unless explicitly stated otherwise, `physical_confirmation: false`—always keep the stock rollback package on hand.
