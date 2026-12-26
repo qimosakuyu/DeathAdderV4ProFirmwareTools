@@ -81,13 +81,13 @@ def main() -> None:
         assert th["audit"]["integrity_ok"] is True
         assert th["app_unchanged"] is True
         assert th["top_ed25519_unchanged"] is True
-        assert th["radio_bytes_changed"] == 28
+        assert th["radio_bytes_changed"] == 48
         assert th["output_size"] == len(suit2)
         assert th["audit"]["components"]["#radio"]["payload_sha256_count_in_manifest"] == 3
         assert sha256_hex(th_path.read_bytes()) == th["output_sha256"]
         print(
             f"PASS Case 3: Threshold 3200/12000 SUIT2 rebuilt & verified "
-            f"(radio_diff=28B, #application & #top Ed25519 untouched, sha256={th['output_sha256'][:16]}...)"
+            f"(radio_diff=48B, #application & #top Ed25519 untouched, sha256={th['output_sha256'][:16]}...)"
         )
 
         # Case 4: Second distinct threshold pair (2000/16000)

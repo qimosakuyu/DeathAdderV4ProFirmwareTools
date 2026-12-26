@@ -20,12 +20,12 @@
     },
     "threshold_3200_12000": {
       "patch": "threshold_3200_12000.dfp",
-      "patch_bytes": 756,
-      "patch_sha256": "476033dca9adc7b907775559e8f34a194c8707ebd6e525eb58ca8191a8e965d4",
+      "patch_bytes": 910,
+      "patch_sha256": "2f22db251fec237064e6de39b68cdd83f2cb02c137f34324c2a89f60a7e225ee",
       "output": "dav4_00be_3200_12000.suit2.bin",
       "output_bytes": 537132,
-      "output_sha256": "65979d05ab76ce99ea9e0d335da9a5fdd3698e75410f13e1337106df536d561b",
-      "radio_bytes_changed": 28,
+      "output_sha256": "8e88d5057d8e11db11c4ed809cff3d2446a92e0a7a73f858c6e88e72633c2c6d",
+      "radio_bytes_changed": 48,
       "top_ed25519_unchanged": true
     }
   }

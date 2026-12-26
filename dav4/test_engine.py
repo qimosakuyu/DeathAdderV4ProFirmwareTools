@@ -131,7 +131,9 @@ class EngineTests(unittest.TestCase):
         for offset in (0, 123, len(candidate) - 1,
                        0x0E0847E6 - e.RADIO_BASE,  # opcode/register
                        0x0E0847EC - e.RADIO_BASE + 2,  # axis immediate
-                       0x0E08491C - e.RADIO_BASE + 2):  # high minus one
+                       0x0E08491C - e.RADIO_BASE + 2,  # high minus one
+                       0x0E084678 - e.RADIO_BASE + 2,  # secondary low site
+                       0x0E0846DE - e.RADIO_BASE + 2):  # secondary high site
             changed = bytearray(candidate)
             changed[offset] ^= 1
             self.assertFalse(e.verify(self.stock, bytes(changed), 3200, 12000)["ok"])
@@ -147,7 +149,7 @@ class EngineTests(unittest.TestCase):
         for imm in range(4096):
             if imm in (0x100, 0x200, 0x300):
                 continue
-            for reg in (0, 1):
+            for reg in (0, 1, 2):
                 raw = struct.pack("<HH", 0xF1B0 | ((imm >> 11) << 10) | reg,
                                   0x0F00 | (((imm >> 8) & 7) << 12) | (imm & 255))
                 ins, = md.disasm(raw, 0x1000)
