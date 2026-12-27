@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -18,8 +19,8 @@ if str(HERE) not in sys.path:
 
 from dav4.engine import UPDATER_SHA256
 from suit_audit import STOCK_SUIT2_SHA256, audit_suit2, extract_suit2, sha256_hex
-from build_dav4_offline import build_dav4_rollback_offline, build_dav4_threshold_offline
-from make_dav4_patch import apply_dfp, delta
+from build_dav4_offline import _replace_exact, build_dav4_rollback_offline, build_dav4_threshold_offline
+from make_dav4_patch import HDR, apply_dfp, delta
 from apply_dav4_patch import apply_patch_file
 from dav4_radio_recon import recon_radio
 
@@ -71,6 +72,7 @@ def main() -> None:
         rb_path = td / "dav4_rollback.suit2.bin"
         rb = build_dav4_rollback_offline(official, out_path=rb_path)
         assert rb["byte_identical_to_stock"] is True
+        assert rb["top_ed25519_signature_verified_cryptographically"] is False
         assert rb["output_sha256"] == STOCK_SUIT2_SHA256
         assert sha256_hex(rb_path.read_bytes()) == STOCK_SUIT2_SHA256
         print(f"PASS Case 2: Stock rollback Suit2FWData round-trip exact ({STOCK_SUIT2_SHA256[:16]}...)")
@@ -81,6 +83,7 @@ def main() -> None:
         assert th["audit"]["integrity_ok"] is True
         assert th["app_unchanged"] is True
         assert th["top_ed25519_unchanged"] is True
+        assert th["top_ed25519_signature_verified_cryptographically"] is False
         assert th["radio_bytes_changed"] == 48
         assert th["output_size"] == len(suit2)
         assert th["audit"]["components"]["#radio"]["payload_sha256_count_in_manifest"] == 3
@@ -95,6 +98,7 @@ def main() -> None:
         assert th2["audit"]["integrity_ok"] is True
         assert th2["output_sha256"] != th["output_sha256"]
         assert th2["top_ed25519_unchanged"] is True
+        assert th2["top_ed25519_signature_verified_cryptographically"] is False
         print(f"PASS Case 4: Threshold 2000/16000 SUIT2 rebuilt & verified (sha256={th2['output_sha256'][:16]}...)")
 
         # Case 5: Negative boundaries (unencodable CMP.W immediate, inverted range, tampered payload)
@@ -117,6 +121,7 @@ def main() -> None:
         rb_out = td / "rb_from_dfp.suit2.bin"
         rb_res = apply_patch_file(official, rb_dfp_path, rb_out, expected_out_sha256=STOCK_SUIT2_SHA256)
         assert rb_res["output_sha256"] == STOCK_SUIT2_SHA256
+        assert rb_res["top_ed25519_signature_verified_cryptographically"] is False
         print(f"PASS Case 6: DFP1 rollback.dfp exact round-trip ({len(rb_dfp_bytes)} B, sha256={rb_res['patch_sha256'][:16]}...)")
 
         # Case 7: DFP1 threshold_3200_12000.dfp clean-room delta round-trip + tamper reject
@@ -127,6 +132,7 @@ def main() -> None:
         th_out = td / "th_from_dfp.suit2.bin"
         th_res = apply_patch_file(official, th_dfp_path, th_out, expected_out_sha256=th["output_sha256"])
         assert th_res["audit_integrity_ok"] is True and th_res["top_ed25519_unchanged"] is True
+        assert th_res["top_ed25519_signature_verified_cryptographically"] is False
         bad_dfp = bytearray(th_dfp_bytes)
         bad_dfp[-1] ^= 0xFF
         try:
@@ -141,14 +147,36 @@ def main() -> None:
         assert rec["dispatch_status"]["frame_sync_included"] is False
         assert rec["radio"]["model_string_va"] == "0xe09bdd4"
         assert rec["radio"]["trailing_unused_bytes_in_slot"] == 0x00076000 - 201412
+        assert all(int(va, 16) % 2 == 0 for va in rec["radio"]["cmp_r0_0b_hits"])
         assert "file://nrf54h20_sysctl_v4.2.3.bin" in rec["platform_evidence"]["sysctl_files"]
         print(f"PASS Case 8: nRF54H20 #radio recon (slot_free={rec['radio']['trailing_unused_bytes_in_slot']} B, frame_sync=False)")
+
+        # Case 10: DFP1 resource bound, first-anchor collisions and replacement ambiguity
+        collision_src = (b"0123456789abcdef" + b"X" * 16) * 4
+        collision_dst = collision_src[:40] + b"collision-roundtrip" + collision_src[40:]
+        collision_patch = delta(collision_src, collision_dst)
+        assert apply_dfp(collision_src, collision_patch) == collision_dst
+        assert delta(collision_src, collision_dst) == collision_patch
+        magic, slen, dlen, s_sha, d_sha = HDR.unpack_from(collision_patch, 0)
+        malformed = HDR.pack(magic, slen, len(collision_src) * 4 + 4097,
+                             s_sha, d_sha) + collision_patch[HDR.size:]
+        try:
+            apply_dfp(collision_src, malformed)
+            raise AssertionError("Oversized DFP1 destination length must fail")
+        except ValueError as exc:
+            assert "safety bound" in str(exc)
+        try:
+            _replace_exact(b"AA--AA", b"AA", b"BB", "ambiguity test")
+            raise AssertionError("Ambiguous replacement count must fail")
+        except ValueError as exc:
+            assert "expected exactly 1" in str(exc)
+        print("PASS Case 10: DFP1 dlen bound, collision round-trip and ambiguous replacement reject")
 
     # Case 9: Stock updater strictly untouched
     after_sha = sha256_hex(official.read_bytes())
     assert after_sha == UPDATER_SHA256
     print("PASS Case 9: Stock updater EXE remained 100% unmodified")
-    print("PASS ALL STAGE 10 DAV4 DISPATCH: 9/9 green (offline SUIT + DFP1 research only, no Frame Sync, no real hardware)")
+    print("PASS ALL STAGE 10 DAV4 DISPATCH: 10 cases green (offline SUIT + DFP1 research only, no Frame Sync, no real hardware)")
 
 
 if __name__ == "__main__":

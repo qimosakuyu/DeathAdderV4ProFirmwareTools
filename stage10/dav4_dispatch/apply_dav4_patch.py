@@ -57,6 +57,7 @@ def apply_patch_file(official_exe: Path, patch_path: Path, out_path: Path, expec
         "patch_size": len(patch),
         "patch_sha256": hashlib.sha256(patch).hexdigest(),
         "audit_integrity_ok": True,
+        "top_ed25519_signature_verified_cryptographically": False,
         "top_ed25519_unchanged": bool(
             audit["components"]["#top"]["envelope_sha256"] == before["components"]["#top"]["envelope_sha256"]
             and (audit["components"]["#top"].get("cose_sign1") or {}).get("kid_hex") == "1a4000bb00"

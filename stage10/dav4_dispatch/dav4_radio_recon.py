@@ -33,7 +33,8 @@ def recon_radio(official_exe: Path) -> dict:
     _, sys_sub = _cbor(top_sub["#sysctrl"])
 
     id_off = rad.find(b"Razer DeathAdder V4")
-    cmp_0b_hits = [hex(RADIO_BASE + m.start()) for m in re.finditer(rb"\x0b\x28", rad)]
+    cmp_0b_hits = [hex(RADIO_BASE + m.start()) for m in re.finditer(rb"\x0b\x28", rad)
+                   if m.start() % 2 == 0]
     mov_r1_42_hits = [hex(RADIO_BASE + m.start()) for m in re.finditer(rb"\x42\x21", rad)]
     mov_r0_07_hits = [hex(RADIO_BASE + m.start()) for m in re.finditer(rb"\x07\x20", rad)]
 

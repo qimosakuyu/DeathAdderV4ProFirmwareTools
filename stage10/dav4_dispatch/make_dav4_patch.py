@@ -15,7 +15,11 @@ HDR = struct.Struct("<4sII32s32s")
 
 
 def delta(src: bytes, dst: bytes) -> bytes:
-    index = {src[i:i + 16]: i for i in range(0, len(src) - 15, 8)}
+    index = {}
+    for i in range(0, len(src) - 15, 8):
+        key = src[i:i + 16]
+        if key not in index:
+            index[key] = i
     buf = bytearray(HDR.pack(b"DFP1", len(src), len(dst), hashlib.sha256(src).digest(), hashlib.sha256(dst).digest()))
     pos = anchor = 0
 
@@ -51,6 +55,8 @@ def apply_dfp(src: bytes, patch: bytes) -> bytes:
     magic, slen, dlen, s_sha, d_sha = HDR.unpack_from(patch, 0)
     if magic != b"DFP1":
         raise ValueError(f"Invalid DFP1 magic: {magic!r}")
+    if dlen > len(src) * 4 + 4096:
+        raise ValueError("DFP1 destination length exceeds safety bound")
     if slen != len(src) or s_sha != hashlib.sha256(src).digest():
         raise ValueError("DFP1 source length or SHA-256 mismatch")
     out = bytearray()

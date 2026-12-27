@@ -76,6 +76,44 @@ def capstone_probe(program: dict, start: int, x: int, y: int, cached: int):
     raise AssertionError("dispatch did not terminate")
 
 
+class EngineUnitTests(unittest.TestCase):
+    def test_resource_row_sort_is_deterministic(self):
+        count = 1038
+        names = ([f"Suit1FWData{i:03d}" for i in range(460)] +
+                 [f"Suit2FWData{i:03d}" for i in range(525)] +
+                 [f"Unused{i:03d}" for i in range(count - 985)])
+        names.reverse()  # Name order must not affect value-boundary ordering.
+        name_region = bytearray()
+        values = bytearray()
+        offsets = []
+        for name in names:
+            encoded = name.encode("utf-16le")
+            offsets.append(len(name_region))
+            name_region.append(len(encoded))
+            name_region.extend(encoded)
+            name_region.extend(struct.pack("<I", len(values)))
+            values.extend(b"\x20" + struct.pack("<I", 0))
+        blob = bytearray(struct.pack("<IIIIII", 0xBEEFCACE, 0, 0, 2, count, 0))
+        blob.extend(b"\0" * (4 * count))
+        blob.extend(b"\0" * (4 * count))
+        blob.extend(struct.pack("<I", 24 + 8 * count + 4 + len(name_region)))
+        for i, off in enumerate(offsets):
+            struct.pack_into("<I", blob, 24 + 4 * count + 4 * i, off)
+        blob.extend(name_region)
+        blob.extend(values)
+        expected = {"Suit1FWData": b"", "Suit2FWData": b""}
+        self.assertEqual(e._resources(bytes(blob)), expected)
+        self.assertEqual(e._resources(bytes(blob)), expected)
+
+    def test_probe_rejects_entry_and_loop_boundary_overruns(self):
+        with self.assertRaisesRegex(ValueError, "PC out of bounds"):
+            e._probe(b"\0" * 4, e.RADIO_BASE + 2, 0, 0, 0)
+        # The first halfword advances to a PC with fewer than four bytes left.
+        truncated = struct.pack("<HH", 0x2800, 0xBD38)
+        with self.assertRaisesRegex(ValueError, "PC out of bounds"):
+            e._probe(truncated, e.RADIO_BASE, 0, 0, 0)
+
+
 class EngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -62,7 +62,7 @@ def _resources(data: bytes) -> dict[str, bytes]:
         pos = start_data + u32(p + n)
         _need(start_data <= pos < len(data), "resource value bounds")
         rows.append((pos, name))
-    rows.sort()
+    rows.sort(key=lambda r: (r[0], r[1]))
     segments = {}
     for i, (pos, name) in enumerate(rows):
         if not name.startswith(("Suit1FWData", "Suit2FWData")):
@@ -295,6 +295,7 @@ def _probe(data: bytes, start: int, x: int, y: int, cached: int) -> tuple[int, b
     """Interpret real dispatch bytes; return (selected preset, called)."""
     r = [x, y, cached, 0, 0, 0, 0, 0]
     pc = start
+    _need(pc + 4 <= RADIO_BASE + len(data), "Thumb dispatch PC out of bounds")
     c = z = False
 
     def compare(a: int, b: int) -> None:
@@ -308,6 +309,7 @@ def _probe(data: bytes, start: int, x: int, y: int, cached: int) -> tuple[int, b
         return choices[cond]
 
     for _ in range(80):
+        _need(pc + 4 <= RADIO_BASE + len(data), "Thumb dispatch PC out of bounds")
         h = struct.unpack("<H", _at(data, pc, 2))[0]
         if (h & 0xF800) == 0x4800:  # LDR literal: only the cached-mode pointer
             r[(h >> 8) & 7] = 0xDEAD0000

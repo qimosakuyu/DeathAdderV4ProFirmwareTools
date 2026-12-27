@@ -70,6 +70,7 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
         "output_size": len(suit2),
         "output_sha256": sha256_hex(suit2),
         "byte_identical_to_stock": True,
+        "top_ed25519_signature_verified_cryptographically": False,
         "audit": report,
     }
 
@@ -148,6 +149,7 @@ def build_dav4_threshold_offline(
         "suit2_bytes_changed": sum(a != b for a, b in zip(suit2, new_suit2)),
         "app_unchanged": True,
         "top_ed25519_unchanged": True,
+        "top_ed25519_signature_verified_cryptographically": False,
         "threshold_verify": vreport,
         "audit": after,
     }
