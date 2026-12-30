@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "model": "DeathAdderV4Pro",
+  "snapshot": "2026-12-30",
+  "physical_flash_verified": false,
+  "distributed_binaries": false,
+  "files": [
+    {
+      "name": "DeathAdderV4Pro_00BF00BE_Rollback_v1.21.00.exe",
+      "bytes": 6022518,
+      "sha256": "06553ea9f07de91912e1596af8bc2fbea8d254b5d360a912d9ab30f8e2d06bf2",
+      "evidence": "reference-match"
+    },
+    {
+      "name": "DeathAdderV4Pro_00BF00BE_Unlock_v1.99.00.exe",
+      "bytes": 6016731,
+      "sha256": "2403025a6e210b6c3e685fc1c2e7a02251b664202a1cf201ef1d4fed79474c46",
+      "evidence": "reference-match"
+    }
+  ]
+}
