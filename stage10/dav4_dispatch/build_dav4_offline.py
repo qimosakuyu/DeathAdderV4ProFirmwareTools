@@ -54,20 +54,7 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
     report = audit_suit2(suit2)
     if not report["integrity_ok"] or not report["matches_stock_suit2"]:
         raise ValueError("Stock Suit2FWData failed integrity verification")
-    if out_path is not None:
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp, stream, identity = create_owned_temp(out_path)
-        try:
-            with stream as f:
-                f.write(suit2)
-                f.flush()
-                os.fsync(f.fileno())
-            if tmp.read_bytes() != suit2:
-                raise IOError("Staged rollback bytes differ from verified stock Suit2FWData")
-            os.link(tmp, out_path)
-        finally:
-            cleanup_owned_temp(tmp, identity)
-    return {
+    result = {
         "mode": "rollback",
         "stock_suit2_sha256": STOCK_SUIT2_SHA256,
         "output_path": str(out_path) if out_path else None,
@@ -77,6 +64,9 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
         "top_ed25519_signature_verified_cryptographically": False,
         "audit": report,
     }
+    if out_path is not None:
+        _publish_output_with_receipt(out_path, suit2, result)
+    return result
 
 
 def _publish_output_with_receipt(out_path: Path, output_bytes: bytes, receipt: dict) -> None:
