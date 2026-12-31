@@ -15,7 +15,10 @@ def main() -> None:
         staged.write_bytes(b"verified-output")
         publish_verified_outputs([staged], [output], receipt, b'{"output_sha256":"ok"}', lambda p: p.read_bytes())
         assert output.read_bytes() == b"verified-output"
-        assert receipt.read_bytes() == b'{"output_sha256":"ok"}'
+        receipt_doc = json.loads(receipt.read_text(encoding="utf-8"))
+        assert receipt_doc["status"] == "VERIFIED_COMPLETE"
+        assert receipt_doc["artifacts"][0]["name"] == output.name
+        assert receipt_doc["artifacts"][0]["sha256"] == __import__("hashlib").sha256(output.read_bytes()).hexdigest()
 
 
     with tempfile.TemporaryDirectory() as td:
