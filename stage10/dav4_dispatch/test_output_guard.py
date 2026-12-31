@@ -128,7 +128,6 @@ def main() -> None:
 
 
     # R4 P0 regressions: marker binds final bytes; consumers rehash at use time.
-    import json
     import warnings
     from output_guard import verify_completion_manifest
 
