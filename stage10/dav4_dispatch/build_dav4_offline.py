@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
+from output_guard import ensure_new_output, create_owned_temp, cleanup_owned_temp, publish_verified_outputs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -43,26 +45,28 @@ def _replace_exact(blob: bytes, old: bytes, new: bytes, label: str, expected_cou
 
 
 def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None) -> dict:
+    if out_path is not None:
+        out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
+        ensure_new_output(out_path)
     suit2 = extract_suit2(official_exe)
     report = audit_suit2(suit2)
     if not report["integrity_ok"] or not report["matches_stock_suit2"]:
         raise ValueError("Stock Suit2FWData failed integrity verification")
     if out_path is not None:
-        out_path = Path(out_path)
-        if out_path.resolve() == Path(official_exe).resolve():
-            raise ValueError("Refusing to overwrite official input EXE")
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        import os, tempfile
-        fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
+        tmp, stream, identity = create_owned_temp(out_path)
         try:
-            with os.fdopen(fd, "wb") as f:
+            with stream as f:
                 f.write(suit2)
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, out_path)
+            if tmp.read_bytes() != suit2:
+                raise IOError("Staged rollback bytes differ from verified stock Suit2FWData")
+            os.link(tmp, out_path)
         finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
+            cleanup_owned_temp(tmp, identity)
     return {
         "mode": "rollback",
         "stock_suit2_sha256": STOCK_SUIT2_SHA256,
@@ -75,22 +79,71 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
     }
 
 
+def _publish_output_with_receipt(out_path: Path, output_bytes: bytes, receipt: dict) -> None:
+    """Stage, verify, and publish output + receipt as one no-overwrite transaction."""
+    out_path = Path(out_path)
+    receipt_path = out_path.with_suffix(out_path.suffix + ".json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    ensure_new_output(out_path)
+    ensure_new_output(receipt_path)
+    receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    receipt_doc = json.loads(receipt_bytes.decode("utf-8"))
+    if receipt_doc.get("output_sha256") != sha256_hex(output_bytes):
+        raise ValueError("Receipt SHA-256 does not match staged output bytes")
+
+    staged, stream, identity = create_owned_temp(out_path)
+    try:
+        with stream as f:
+            f.write(output_bytes)
+            f.flush()
+            import os
+            os.fsync(f.fileno())
+
+        def verify_output(path: Path) -> None:
+            data = path.read_bytes()
+            if len(data) != len(output_bytes) or sha256_hex(data) != sha256_hex(output_bytes):
+                raise ValueError("Published Suit2FWData differs from verified candidate bytes")
+            audit = audit_suit2(data)
+            if not audit["integrity_ok"]:
+                raise ValueError("Published Suit2FWData failed digest-chain audit")
+
+        publish_verified_outputs(
+            [staged],
+            [out_path],
+            receipt_path,
+            receipt_bytes,
+            verify_output,
+        )
+    finally:
+        cleanup_owned_temp(staged, identity)
+
+
 def build_dav4_threshold_offline(
     official_exe: Path,
     low: int = LOW_DEFAULT,
     high: int = HIGH_DEFAULT,
     out_path: Path | None = None,
 ) -> dict:
+    if out_path is not None:
+        out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
+        receipt_path = out_path.with_suffix(out_path.suffix + ".json")
+        ensure_new_output(out_path)
+        ensure_new_output(receipt_path)
     suit2 = extract_suit2(official_exe)
     before = audit_suit2(suit2)
     if not before["integrity_ok"] or not before["matches_stock_suit2"]:
         raise ValueError("Stock Suit2FWData failed integrity verification")
 
     if low == LOW_DEFAULT and high == HIGH_DEFAULT:
-        res = build_dav4_rollback_offline(official_exe, out_path=out_path)
+        res = build_dav4_rollback_offline(official_exe, out_path=None)
         res["mode"] = "threshold"
         res["low"] = low
         res["high"] = high
+        res["output_path"] = str(out_path) if out_path is not None else None
+        if out_path is not None:
+            _publish_output_with_receipt(out_path, extract_suit2(official_exe), res)
         return res
 
     _, env = _cbor(suit2)
@@ -154,30 +207,5 @@ def build_dav4_threshold_offline(
         "audit": after,
     }
     if out_path is not None:
-        out_path = Path(out_path)
-        if out_path.resolve() == Path(official_exe).resolve():
-            raise ValueError("Refusing to overwrite official input EXE")
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        import os, tempfile
-        fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
-        try:
-            with os.fdopen(fd, "wb") as f:
-                f.write(new_suit2)
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(tmp, out_path)
-        finally:
-            if os.path.exists(tmp):
-                os.unlink(tmp)
-        receipt_path = out_path.with_suffix(out_path.suffix + ".json")
-        rfd, rtmp = tempfile.mkstemp(prefix=".receipt-", suffix=".tmp", dir=receipt_path.parent)
-        try:
-            with os.fdopen(rfd, "w", encoding="utf-8") as rf:
-                rf.write(json.dumps(receipt, ensure_ascii=False, indent=2))
-                rf.flush()
-                os.fsync(rf.fileno())
-            os.replace(rtmp, receipt_path)
-        finally:
-            if os.path.exists(rtmp):
-                os.unlink(rtmp)
+        _publish_output_with_receipt(out_path, new_suit2, receipt)
     return receipt
