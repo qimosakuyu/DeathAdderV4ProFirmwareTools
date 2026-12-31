@@ -43,14 +43,17 @@ def _replace_exact(blob: bytes, old: bytes, new: bytes, label: str, expected_cou
 
 
 def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None) -> dict:
+    if out_path is not None:
+        out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
+        if out_path.exists():
+            raise FileExistsError(f"Output already exists; choose a new path to preserve the existing artifact: {out_path}")
     suit2 = extract_suit2(official_exe)
     report = audit_suit2(suit2)
     if not report["integrity_ok"] or not report["matches_stock_suit2"]:
         raise ValueError("Stock Suit2FWData failed integrity verification")
     if out_path is not None:
-        out_path = Path(out_path)
-        if out_path.resolve() == Path(official_exe).resolve():
-            raise ValueError("Refusing to overwrite official input EXE")
         out_path.parent.mkdir(parents=True, exist_ok=True)
         import os, tempfile
         fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
@@ -59,7 +62,8 @@ def build_dav4_rollback_offline(official_exe: Path, out_path: Path | None = None
                 f.write(suit2)
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, out_path)
+            os.link(tmp, out_path)
+            os.unlink(tmp)
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
@@ -81,6 +85,15 @@ def build_dav4_threshold_offline(
     high: int = HIGH_DEFAULT,
     out_path: Path | None = None,
 ) -> dict:
+    if out_path is not None:
+        out_path = Path(out_path)
+        if out_path.resolve() == Path(official_exe).resolve():
+            raise ValueError("Refusing to overwrite official input EXE")
+        receipt_path = out_path.with_suffix(out_path.suffix + ".json")
+        if out_path.exists():
+            raise FileExistsError(f"Output already exists; choose a new path to preserve the existing artifact: {out_path}")
+        if receipt_path.exists():
+            raise FileExistsError(f"Receipt already exists; refusing to replace it: {receipt_path}")
     suit2 = extract_suit2(official_exe)
     before = audit_suit2(suit2)
     if not before["integrity_ok"] or not before["matches_stock_suit2"]:
@@ -154,9 +167,6 @@ def build_dav4_threshold_offline(
         "audit": after,
     }
     if out_path is not None:
-        out_path = Path(out_path)
-        if out_path.resolve() == Path(official_exe).resolve():
-            raise ValueError("Refusing to overwrite official input EXE")
         out_path.parent.mkdir(parents=True, exist_ok=True)
         import os, tempfile
         fd, tmp = tempfile.mkstemp(prefix=".suit2-", suffix=".tmp", dir=out_path.parent)
@@ -165,7 +175,8 @@ def build_dav4_threshold_offline(
                 f.write(new_suit2)
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, out_path)
+            os.link(tmp, out_path)
+            os.unlink(tmp)
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
@@ -176,7 +187,8 @@ def build_dav4_threshold_offline(
                 rf.write(json.dumps(receipt, ensure_ascii=False, indent=2))
                 rf.flush()
                 os.fsync(rf.fileno())
-            os.replace(rtmp, receipt_path)
+            os.link(rtmp, receipt_path)
+            os.unlink(rtmp)
         finally:
             if os.path.exists(rtmp):
                 os.unlink(rtmp)

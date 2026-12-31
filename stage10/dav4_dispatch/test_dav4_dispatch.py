@@ -75,6 +75,14 @@ def main() -> None:
         assert rb["top_ed25519_signature_verified_cryptographically"] is False
         assert rb["output_sha256"] == STOCK_SUIT2_SHA256
         assert sha256_hex(rb_path.read_bytes()) == STOCK_SUIT2_SHA256
+        rollback_before = rb_path.read_bytes()
+        try:
+            build_dav4_rollback_offline(official, out_path=rb_path)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("rollback builder must refuse an existing output path")
+        assert rb_path.read_bytes() == rollback_before, "existing rollback output was modified"
         print(f"PASS Case 2: Stock rollback Suit2FWData round-trip exact ({STOCK_SUIT2_SHA256[:16]}...)")
 
         # Case 3: Dual-threshold patch (3200/12000) + full SUIT digest-chain re-seal
@@ -88,6 +96,25 @@ def main() -> None:
         assert th["output_size"] == len(suit2)
         assert th["audit"]["components"]["#radio"]["payload_sha256_count_in_manifest"] == 3
         assert sha256_hex(th_path.read_bytes()) == th["output_sha256"]
+        receipt_path = th_path.with_suffix(th_path.suffix + ".json")
+        output_before, receipt_before = th_path.read_bytes(), receipt_path.read_bytes()
+        try:
+            build_dav4_threshold_offline(official, low=3200, high=12000, out_path=th_path)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("threshold builder must refuse an existing output path")
+        assert th_path.read_bytes() == output_before and receipt_path.read_bytes() == receipt_before, "existing output/receipt was modified"
+        collision_out = td / "receipt_collision.suit2.bin"
+        collision_receipt = collision_out.with_suffix(collision_out.suffix + ".json")
+        collision_receipt.write_bytes(b"preserve-existing-receipt")
+        try:
+            build_dav4_threshold_offline(official, low=3200, high=12000, out_path=collision_out)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("threshold builder must refuse an existing receipt path")
+        assert not collision_out.exists() and collision_receipt.read_bytes() == b"preserve-existing-receipt"
         print(
             f"PASS Case 3: Threshold 3200/12000 SUIT2 rebuilt & verified "
             f"(radio_diff=48B, #application & #top Ed25519 untouched, sha256={th['output_sha256'][:16]}...)"
