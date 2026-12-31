@@ -1,10 +1,12 @@
 """Runtime tests for output/receipt transactional publication."""
 from pathlib import Path
+import json
 import os
 import tempfile
 from unittest import mock
 
 from output_guard import publish_verified_outputs
+import build_dav4_offline as dav4_builder
 
 
 def main() -> None:
@@ -104,6 +106,22 @@ def main() -> None:
         assert failed["done"]
         assert not output.exists(), "pre-registered staged identity must allow rollback"
         assert not receipt.exists()
+
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        output = root / "rollback.suit2.bin"
+        payload = b"offline-stock-suit2-fixture"
+        report = {"integrity_ok": True, "matches_stock_suit2": True}
+        with mock.patch.object(dav4_builder, "extract_suit2", return_value=payload), \
+             mock.patch.object(dav4_builder, "audit_suit2", return_value=report):
+            result = dav4_builder.build_dav4_rollback_offline(root / "fixture-official.exe", output)
+        receipt = output.with_suffix(output.suffix + ".json")
+        assert output.read_bytes() == payload
+        receipt_doc = json.loads(receipt.read_text(encoding="utf-8"))
+        assert receipt_doc["mode"] == "rollback"
+        assert receipt_doc["output_sha256"] == result["output_sha256"]
+        assert receipt_doc["output_size"] == len(payload)
 
     print("PASS output/receipt transaction, late collision rollback, verification failure, and existing receipt preservation")
 
