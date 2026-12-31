@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 from output_guard import ensure_new_output, create_owned_temp, cleanup_owned_temp, publish_verified_outputs
