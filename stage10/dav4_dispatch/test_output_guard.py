@@ -53,6 +53,58 @@ def main() -> None:
         assert not output.exists() and receipt.read_bytes() == b"existing"
 
 
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        staged = root / "stage-race.bin"
+        output = root / "out-race.bin"
+        receipt = root / "out-race.bin.json"
+        staged.write_bytes(b"owned-stage")
+        sentinel = b"external-replacement"
+        real_link = os.link
+
+        def link_then_replace(src, dst):
+            real_link(src, dst)
+            if Path(dst) == output:
+                Path(dst).unlink()
+                Path(dst).write_bytes(sentinel)
+                raise OSError("injected post-link replacement")
+
+        try:
+            with mock.patch("output_guard.os.link", side_effect=link_then_replace):
+                publish_verified_outputs([staged], [output], receipt, b"receipt", lambda p: p.read_bytes())
+        except OSError:
+            pass
+        else:
+            raise AssertionError("post-link replacement injection must fail publication")
+        assert output.read_bytes() == sentinel, "external replacement must be preserved"
+        assert not receipt.exists()
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        staged = root / "stage-lstat.bin"
+        output = root / "out-lstat.bin"
+        receipt = root / "out-lstat.bin.json"
+        staged.write_bytes(b"owned-stage")
+        real_lstat = os.lstat
+        failed = {"done": False}
+
+        def fail_first_output_lstat(path, *args, **kwargs):
+            if Path(path) == output and not failed["done"]:
+                failed["done"] = True
+                raise OSError("injected identity read failure")
+            return real_lstat(path, *args, **kwargs)
+
+        try:
+            with mock.patch("output_guard.os.lstat", side_effect=fail_first_output_lstat):
+                publish_verified_outputs([staged], [output], receipt, b"receipt", lambda p: p.read_bytes())
+        except OSError:
+            pass
+        else:
+            raise AssertionError("post-link identity read failure must abort publication")
+        assert failed["done"]
+        assert not output.exists(), "pre-registered staged identity must allow rollback"
+        assert not receipt.exists()
+
     print("PASS output/receipt transaction, late collision rollback, verification failure, and existing receipt preservation")
 
 
