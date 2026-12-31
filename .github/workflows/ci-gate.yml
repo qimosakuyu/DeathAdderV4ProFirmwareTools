@@ -160,3 +160,7 @@ jobs:
                   pass
           print('PASS dav4.engine pure-offline codec & 28-site twin-dispatcher check')
           PY
+
+      - name: Run pure-offline artifact no-overwrite regression
+        shell: bash
+        run: python -B stage10/dav4_dispatch/test_output_guard.py
