@@ -76,7 +76,7 @@ def _publish_output_with_receipt(out_path: Path, output_bytes: bytes, receipt: d
     out_path.parent.mkdir(parents=True, exist_ok=True)
     ensure_new_output(out_path)
     ensure_new_output(receipt_path)
-    receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    receipt_bytes = (json.dumps(receipt, ensure_ascii=False, indent=2)).encode("utf-8")
     receipt_doc = json.loads(receipt_bytes.decode("utf-8"))
     if receipt_doc.get("output_sha256") != sha256_hex(output_bytes):
         raise ValueError("Receipt SHA-256 does not match staged output bytes")
