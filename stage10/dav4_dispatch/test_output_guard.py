@@ -87,17 +87,17 @@ def main() -> None:
         output = root / "out-lstat.bin"
         receipt = root / "out-lstat.bin.json"
         staged.write_bytes(b"owned-stage")
-        real_lstat = os.lstat
+        real_identity = __import__("output_guard")._regular_identity
         failed = {"done": False}
 
-        def fail_first_output_lstat(path, *args, **kwargs):
+        def fail_first_output_identity(path):
             if Path(path) == output and not failed["done"]:
                 failed["done"] = True
                 raise OSError("injected identity read failure")
-            return real_lstat(path, *args, **kwargs)
+            return real_identity(path)
 
         try:
-            with mock.patch("output_guard.os.lstat", side_effect=fail_first_output_lstat):
+            with mock.patch("output_guard._regular_identity", side_effect=fail_first_output_identity):
                 publish_verified_outputs([staged], [output], receipt, b"receipt", lambda p: p.read_bytes())
         except OSError:
             pass
